@@ -16,11 +16,7 @@ internal sealed class Capture() : IDisposable
     private string[] devices = [];
     private long nextDeviceCheck;
     private bool signal;
-    private readonly Codec<(short[] Pcm, int Kbps, long At), (byte[] Data, long At)> encoder = new(() =>
-    {
-        var encode = Audio.Encoder();
-        return input => (encode((input.Pcm, input.Kbps)), input.At);
-    });
+    private readonly Codec<(short[] Pcm, int Kbps, long At), (byte[] Data, long At)> encoder = Audio.CreateEncoderWorker();
     private int baselineErrors;
     public bool Active => source != null;
     public int Frames { get; private set; }

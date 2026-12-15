@@ -147,6 +147,12 @@ internal static class Audio
         };
     }
 
+    public static Codec<(short[] Pcm, int Kbps, long At), (byte[] Data, long At)> CreateEncoderWorker() => new(() =>
+    {
+        var encode = Encoder();
+        return input => (encode((input.Pcm, input.Kbps)), input.At);
+    });
+
     public static Func<byte[], short[]> Decoder()
     {
         var opus = new OpusDecoder(Rate, 1);

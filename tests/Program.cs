@@ -187,5 +187,6 @@ Console.WriteLine("PASS adaptive bitrate loss and recovery");
 
 Privacy.Verify();
 AssemblyChecks.Verify(typeof(Concentus.Structs.OpusEncoder).Assembly.Location);
-foreach (var file in args.Where(a => a != "--stress")) AssemblyChecks.Verify(file);
+foreach (var file in args.Where(a => a is not ("--stress" or "--realtime"))) AssemblyChecks.Verify(file);
+if (args.Contains("--realtime")) Realtime.Run();
 if (args.Contains("--stress")) Stress.Run();
