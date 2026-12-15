@@ -17,7 +17,7 @@ internal sealed class Teammate(string name, Node owner) : IDisposable
 
 internal sealed class Call(SceneTree tree, Node owner, bool probe)
 {
-    private readonly SteamLink link = new();
+    private readonly SteamLink link = new(probe);
     private readonly Room room = new();
     private readonly Capture capture = new();
     private readonly Dictionary<ulong, Teammate> people = [];
@@ -40,12 +40,18 @@ internal sealed class Call(SceneTree tree, Node owner, bool probe)
         };
         new Harmony("Spire2Voice.Lobby").PatchAll(typeof(Entry).Assembly);
         tree.ProcessFrame += Tick;
-        tree.Root.FocusExited += Stop;
+        tree.Root.FocusExited += LoseFocus;
         owner.TreeExiting += Shutdown;
         GD.Print($"[Spire2Voice] lobby observer ready probe={probe}");
     }
 
     private void Stop() => room.Stop();
+
+    private void LoseFocus()
+    {
+        room.Mic.RequireRelease();
+        Stop();
+    }
 
     private void ChangeMode(TalkMode mode)
     {
@@ -188,7 +194,7 @@ internal sealed class Call(SceneTree tree, Node owner, bool probe)
     private void Shutdown()
     {
         tree.ProcessFrame -= Tick;
-        tree.Root.FocusExited -= Stop;
+        tree.Root.FocusExited -= LoseFocus;
         Reset(0);
         capture.Dispose();
     }

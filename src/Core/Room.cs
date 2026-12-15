@@ -76,6 +76,7 @@ internal sealed class Room
     public void Input(long now, bool key, bool focused, bool enabled)
     {
         bool wasLive = Mic.Live;
+        if (!focused) Mic.RequireRelease();
         Mic.Update(key, Joined && focused && enabled && peers.Values.Any(peer => peer.Ready(now)));
         if (wasLive && !Mic.Live) Stopped?.Invoke();
     }

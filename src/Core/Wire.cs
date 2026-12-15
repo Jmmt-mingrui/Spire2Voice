@@ -16,15 +16,18 @@ internal static class Wire
     public const int MaxPacket = Header + MaxPayload;
     public const int Expiry = 2200;
 
-    public static string Advertise(ulong epoch) => epoch == 0 ? "off" : $"1:{epoch:x16}";
+    // Probe-only clients must never make a normal client's microphone eligible.
+    public static string Advertise(ulong epoch, bool probe = false) =>
+        epoch == 0 ? "off" : probe ? $"p1:{epoch:x16}" : $"1:{epoch:x16}";
 
-    public static Presence Parse(string? value, out ulong epoch)
+    public static Presence Parse(string? value, out ulong epoch, bool probe = false)
     {
         epoch = 0;
         if (string.IsNullOrEmpty(value)) return Presence.Missing;
         if (value == "off") return Presence.Left;
-        return value.Length == 18 && value.StartsWith("1:", StringComparison.Ordinal) &&
-            ulong.TryParse(value.AsSpan(2), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out epoch) &&
+        string prefix = probe ? "p1:" : "1:";
+        return value.Length == prefix.Length + 16 && value.StartsWith(prefix, StringComparison.Ordinal) &&
+            ulong.TryParse(value.AsSpan(prefix.Length), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out epoch) &&
             epoch != 0 ? Presence.Connecting : Presence.Incompatible;
     }
 

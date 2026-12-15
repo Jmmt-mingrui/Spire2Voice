@@ -47,7 +47,7 @@ internal static class LobbyWatch
     }
 }
 
-internal sealed class SteamLink
+internal sealed class SteamLink(bool probe = false)
 {
     private const int Channel = 0x533256;
     private readonly IntPtr[] pointers = new IntPtr[32];
@@ -82,7 +82,7 @@ internal sealed class SteamLink
         return members.Count == count && members.Remove(Self);
     }
 
-    public void Advertise(ulong epoch) => SteamMatchmaking.SetLobbyMemberData(Lobby, Wire.Key, Wire.Advertise(epoch));
+    public void Advertise(ulong epoch) => SteamMatchmaking.SetLobbyMemberData(Lobby, Wire.Key, Wire.Advertise(epoch, probe));
 
     public Presence PresenceOf(ulong id, out ulong epoch)
     {
@@ -91,7 +91,7 @@ internal sealed class SteamLink
         if (!members.Contains(id) || SteamFriends.GetFriendRelationship(steamId) is
             EFriendRelationship.k_EFriendRelationshipBlocked or EFriendRelationship.k_EFriendRelationshipIgnored or
             EFriendRelationship.k_EFriendRelationshipIgnoredFriend) return Presence.Missing;
-        return Wire.Parse(SteamMatchmaking.GetLobbyMemberData(Lobby, steamId, Wire.Key), out epoch);
+        return Wire.Parse(SteamMatchmaking.GetLobbyMemberData(Lobby, steamId, Wire.Key), out epoch, probe);
     }
 
     public void Send(Peer peer, byte[] packet, bool hello)
