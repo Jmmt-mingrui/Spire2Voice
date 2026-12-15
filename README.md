@@ -2,62 +2,36 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-> **Status: Design & Pre-Alpha.** There is no playable release yet. Installation packages and Steam Workshop links will be published once early milestones pass live multiplayer verification.  
-> Independent community open-source project — not affiliated with Mega Crit.
+> **Design stage. No installable build yet.** This repository contains only documentation and a license. Mixed lobbies, microphone capture, and voice transport over Steam still need in-game testing.
 
-**Spire2Voice** is a lightweight, zero-config **in-game multiplayer voice chat mod** for *Slay the Spire 2*. Join a co-op lobby and talk right away—no external voice rooms, no friend-adding friction, and no dedicated server setup.
+Spire2Voice aims to let pickup groups talk in-game without setting up a separate voice channel, forwarding ports, or hosting a server. The first release targets 2–4 players on the Windows Steam version of *Slay the Spire 2*.
 
----
+## Who can hear me?
 
-## Focus & Scope
+Here’s how we plan to handle voice in the first release.
 
-Spire2Voice does **one thing only**: **in-game multiplayer voice chat**.
+- **Only teammates in your lobby who join voice with a compatible version can hear you.** Compatible clients will connect automatically. We aim to support unmodded hosts and teammates. If you’re the only one with the mod, it won’t capture or send your voice.
+- **Push-to-talk by default.** Release the key to stop. An optional toggle mode lets you press once to speak and again to stop, with a visible indicator while the mic is live. After losing focus or disconnecting, you’ll need to activate the mic again.
+- **Listen without a microphone.** Adjust each teammate’s volume (0%–200%) or mute them locally. Muting someone only changes what you hear. They may still hear you. Leave voice to stop audio in both directions.
+- **Switching lobbies ends the previous call.** The mod will buffer audio in memory only and won’t save recordings. Other participants can still record or stream what they hear.
 
-- **What it does:** Real-time co-op voice communication inside your current *Slay the Spire 2* lobby.
-- **What it does NOT do:** No random matchmaking or lobby browser, no text chat, no gameplay/card/relic/RNG changes, no cross-lobby chat, no voice recording, and no self-hosted servers.
+During combat, the panel will collapse to show active speakers and your mic status. The UI will follow the game language, with English and Simplified Chinese planned for launch.
 
----
+## Scope
 
-## Planned Core Features (v1.0)
-
-- **Vanilla Mixed-Lobby Friendly (`affects_gameplay: false`)**  
-  Players can install Spire2Voice independently. Vanilla hosts and vanilla teammates can still join, start runs, and play normally; installed teammates automatically connect with each other.
-- **Zero-Config Peer-to-Peer Voice**  
-  Built on Steam's multiplayer networking without requiring external servers, port forwarding, or companion apps.
-- **Safe & Convenient Speaking Controls**  
-  - **Push-to-Talk (PTT)** by default — stops transmitting immediately on key release, window unfocus, or leaving the lobby.
-  - **Toggle Mute** shortcut for comfortable mouse-only card play.
-  - Listen-only fallback if no microphone is present or permission is denied.
-- **Minimal, Non-Intrusive In-Game HUD**  
-  Collapsed during combat to show only active speakers and your mic status, positioned away from your hand and the End Turn button. Expandable to adjust per-player volume (0%–200%), locally mute any teammate, or leave voice chat.
-- **Steam Workshop Compliant**  
-  Pure C# managed code with no native DLLs (`P/Invoke`) or external processes, designed to comply with [Mega Crit's Steam Workshop Mod Rules](https://megacrit.com/sts2-mod-rules/).
-- **Privacy First**  
-  No audio recording, no disk storage of voice data, and automatic cleanup on lobby switch/exit to prevent cross-lobby audio leaks.
-- **Bilingual UI**  
-  Built-in English and Simplified Chinese UI matching your game language.
-
----
-
-## Planned Distribution & Platform Support
-
-- **Target Platform (v1.0):** Windows (Steam version), standard 4-player co-op lobbies.
-- **Channels:** Steam Workshop (one-click subscribe, primary) and GitHub Releases (manual install, with SHA-256 checksums).
-
----
+Voice chat stays in the current lobby. The project excludes matchmaking, lobby browsing, text chat, and cross-lobby calls. It won’t change cards, relics, combat, RNG, or saves.
 
 ## Roadmap
 
-| Milestone | Goal |
+| Stage | Acceptance criteria |
 | --- | --- |
-| **M0 · Prototype & Verification** | Verify mixed-lobby isolation (vanilla host + 2 mod users), member discovery, and independent P2P test messaging |
-| **M1 · 2-Player Voice** | End-to-end mic capture, managed Opus codec, playback, PTT/mute, clean lobby disconnect |
-| **M2 · 4-Player Co-op** | Full HUD, per-player volume & mute, adaptive bitrate downgrade, full compatibility matrix |
-| **M3 · Workshop Release** | Performance & stability benchmarks, bilingual UI, Steam Workshop review & public release |
+| M0 · Feasibility | Verify mixed lobbies, member discovery, isolated test messages, and local mic playback in-game |
+| M1 · Two-player voice | Test two-way calls, mic controls, listen-only mode, disconnects, and lobby changes |
+| M2 · Four-player co-op | Test installation combinations, the HUD, per-player volume and mute, and poor network conditions |
+| M3 · Release | Meet performance and stability targets, review both languages and dependency licenses, and test distribution |
 
----
+Steam Workshop is the preferred channel, subject to [Workshop review](https://megacrit.com/sts2-mod-rules/). We also plan to offer manual downloads on GitHub Releases with supported game versions and SHA-256 checksums.
 
-## Documentation & License
+[Project plan (Chinese)](project.md) · [In-game test checklist (Chinese)](verification.md) · [MIT License](LICENSE)
 
-- **Product Spec, Market Analysis & Technical Boundaries:** [project.md](project.md) (Chinese)
-- **License:** [MIT License](LICENSE)
+An independent community project unaffiliated with Mega Crit.
