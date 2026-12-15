@@ -22,6 +22,8 @@ public static class Entry
             tree.Root.AddChild(owner);
             if (OS.GetCmdlineUserArgs().Contains("--spire2voice-local-test"))
                 new LocalTest(tree, owner).Attach();
+            else
+                new Call(tree, owner, OS.GetCmdlineUserArgs().Contains("--spire2voice-probe")).Attach();
         }
         catch (Exception error) { GD.PrintErr($"[Spire2Voice] startup failed: {error.GetType().Name}"); }
     }
@@ -57,6 +59,12 @@ internal sealed class LocalTest(SceneTree tree, Node owner)
         {
             long now = System.Environment.TickCount64;
             if (Input.IsKeyPressed(Key.Escape)) { Finish("cancelled"); return; }
+            if (!tree.Root.HasFocus() && !input.Active)
+            {
+                label.Text = "Spire2Voice • 等待窗口聚焦 / Waiting for focus • Esc 取消";
+                start = now + 10000;
+                return;
+            }
             if (now < start)
             {
                 label.Text = $"Spire2Voice • 耳机回放测试 / Headphones required • {(start - now) / 1000 + 1}s • Esc 取消";
