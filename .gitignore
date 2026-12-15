@@ -8,3 +8,4 @@ artifacts/
 *.dll
 *.pck
 *.nupkg
+__pycache__/

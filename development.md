@@ -68,12 +68,15 @@ Run the matching command after the game reaches its main menu or the selected te
 在主菜单加载完成或对应测试结束后运行。Windows 默认读取当前游戏日志。也可在模式后指定历史日志文件路径。命令只输出指定的计数，不转发原始日志。
 
 ```powershell
+python tools/check_log.py profile
 python tools/check_log.py normal
 python tools/check_log.py self
 python tools/check_log.py probe
 ```
 
-- `normal` 检查普通模式加载和房间监听器启动。
+- `profile` reports the last profile type initialized in this run. `vanilla` means the original profile and `modded` means its separate modded counterpart. This diagnostic reads only the log and never opens save files.
+- `profile` 识别本次启动最后初始化的档案类型。`vanilla` 表示原版，`modded` 表示模组，`unknown` 表示未能识别。只看日志，不打开存档。此处的 PASS 只表示成功识别类型。
+- `normal` 检查普通语音模式加载和房间监听器启动。
 - `self` 检查探针收发统计和 250 个合成包的解码，过期探针单列。只证明当前账号自测。
 - `probe` 需要多人房间中收到其他安装者的消息，检查采集、媒体发送、发送错误计数为零。每台安装模组的电脑都要检查，单端通过不能证明双向互通。
 - `INCOMPLETE` 表示证据缺失或条件不满足，退出码为 1。`PASS` 只涵盖对应检查，不能据此勾选整套实机清单。引擎告警另行统计。

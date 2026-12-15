@@ -14,14 +14,25 @@ def summary(lines, mode):
     records = []
     args = None
     warnings = 0
+    profile = "unknown"
+    nomods = False
     for line in lines:
         if line.startswith("User Command Line Args:"):
             args = line.partition(":")[2].strip().split()
+        if line.startswith("[INFO] 'nomods' passed as executable argument, skipping mod initialization"):
+            nomods = True
+        if line.startswith("[INFO] Profile-scoped data path initialized:"):
+            # Keep only the category. Never forward a profile path or Steam ID.
+            match = re.search(r"/(modded/)?profile[0-9]+/?$", line.strip().replace("\\", "/"))
+            profile = ("modded" if match[1] else "vanilla") if match else "unknown"
         if "ERROR: Invalid Task ID" in line:
             warnings += 1
         if line.startswith("[Spire2Voice] "):
             records.append(line.removeprefix("[Spire2Voice] ").strip())
     result = {"engine_task_errors": warnings}
+    if mode == "profile":
+        result.update(profile=profile, nomods=nomods, spire2voice=any(r.startswith("loading ") for r in records))
+        return profile != "unknown", result
     if sum(r.startswith("loading ") for r in records) != 1:
         return False, result
     if any("failed:" in r or "voice disabled:" in r for r in records):
@@ -57,7 +68,7 @@ def summary(lines, mode):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=["normal", "self", "probe"])
+    parser.add_argument("mode", choices=["normal", "self", "probe", "profile"])
     parser.add_argument("path", type=Path, nargs="?",
                         default=Path(os.getenv("APPDATA", ".")) / "SlayTheSpire2/logs/godot.log")
     args = parser.parse_args()
