@@ -2,63 +2,70 @@ using Godot;
 
 namespace Spire2Voice;
 
-internal sealed class Capture(Node parent) : IDisposable
+internal sealed class Capture() : IDisposable
 {
     private const string Enable = "audio/driver/enable_input";
-    private const string Bus = "Spire2Voice.Input";
-    private AudioStreamPlayer? player;
-    private AudioEffectCapture? effect;
+    private AudioStreamMicrophone? microphone;
+    private AudioStreamPlayback? source;
     private bool restoreInput;
-    private bool ownsBus;
+    private long nextBlock;
+    private long lastSignal;
+    private long openingMs;
+    private int skipped;
     private int block;
     private string[] devices = [];
     private long nextDeviceCheck;
-    private long started;
     private bool signal;
     private readonly Codec<(short[], int), byte[]> encoder = new(Audio.Encoder);
-    public bool Active => player != null;
+    public bool Active => source != null;
     public int Frames { get; private set; }
     public int Level { get; private set; }
     public int Peak { get; private set; }
-    public string Stats => $"inputHz={block * 50} frames={Frames} peak={Peak} encodeP95ms={encoder.P95:F2} queuePeak={encoder.Peak} dropped={encoder.Dropped} errors={encoder.Failures}";
+    public string Stats => $"mixHz={block * 50} openMs={openingMs} frames={Frames} skipped={skipped} peak={Peak} encodeP95ms={encoder.P95:F2} queuePeak={encoder.Peak} dropped={encoder.Dropped} errors={encoder.Failures}";
     public double Cost => encoder.P95;
     public int Dropped => encoder.Dropped;
 
     private void Start(long now)
     {
-        if (AudioServer.GetBusIndex(Bus) >= 0) throw new InvalidOperationException("Input bus already in use");
         restoreInput = !ProjectSettings.GetSetting(Enable).AsBool();
         if (restoreInput) ProjectSettings.SetSetting(Enable, true);
-        int index = AudioServer.BusCount;
-        AudioServer.AddBus();
-        AudioServer.SetBusName(index, Bus);
-        ownsBus = true;
-        // Capture precedes the bus mute. Never route the microphone directly to speakers.
-        AudioServer.SetBusMute(index, true);
-        effect = new AudioEffectCapture { BufferLength = .15f };
-        AudioServer.AddBusEffect(index, effect);
-        player = new AudioStreamPlayer { Bus = Bus, Stream = new AudioStreamMicrophone() };
-        parent.AddChild(player);
-        player.Play();
+        // Pull exactly one stream. A bus effect can receive several stereo pairs
+        // per mix interval on surround systems, interleaving them into its buffer.
+        microphone = new AudioStreamMicrophone();
+        source = microphone.InstantiatePlayback();
+        source.Start();
+        openingMs = System.Environment.TickCount64 - now;
+        now = System.Environment.TickCount64;
+        nextBlock = now + 20;
+        lastSignal = now;
         block = (int)Math.Round(AudioServer.GetMixRate() / 50);
         devices = AudioServer.GetInputDeviceList();
-        started = now;
         nextDeviceCheck = now + 250;
         signal = false;
     }
 
     public void Tick(long now, int bitrate, Action<byte[]> send)
     {
-        if (!Active) Start(now);
-        if (!player!.Playing || now >= nextDeviceCheck && !AudioServer.GetInputDeviceList().SequenceEqual(devices))
+        if (!Active) { Start(now); return; }
+        if (!source!.IsPlaying() || now >= nextDeviceCheck && !AudioServer.GetInputDeviceList().SequenceEqual(devices))
             throw new InvalidOperationException("Microphone changed");
         if (now >= nextDeviceCheck) nextDeviceCheck = now + 250;
         if (encoder.Failures > 0) throw new InvalidOperationException("Encoder failed");
-        int available = effect!.GetFramesAvailable();
-        if (available > 4 * block) effect.GetBuffer(available - 4 * block);
-        for (int i = 0; i < 4 && effect.CanGetBuffer(block); i++)
+        // A stalled main thread must not replay old audio on recovery.
+        if (now - nextBlock > 500) throw new InvalidOperationException("Capture suspended");
+        if (now - nextBlock >= 100)
         {
-            var input = effect.GetBuffer(block);
+            int stale = (int)((now - nextBlock) / 20);
+            source.MixAudio(1, block * stale);
+            skipped += stale;
+            nextBlock += stale * 20;
+            encoder.Reset();
+        }
+        while (now >= nextBlock)
+        {
+            nextBlock += 20;
+            var input = source.MixAudio(1, block);
+            if (input.Length != block) throw new InvalidOperationException("No microphone input");
             var samples = new short[Audio.Samples];
             int peak = 0;
             // Average each interval of the engine mix into one mono voice sample.
@@ -74,12 +81,13 @@ internal sealed class Capture(Node parent) : IDisposable
             }
             Level = peak;
             Peak = Math.Max(peak, Peak);
+            if (peak > 0) lastSignal = now;
             signal |= peak > 0;
             Frames++;
             // A disabled device can return all zeros. Do not send those as speech.
             if (signal) encoder.Write((samples, bitrate));
         }
-        if (!signal && now - started > 3000) throw new InvalidOperationException("No input signal");
+        if (now - lastSignal > 3000) throw new InvalidOperationException("No input signal");
         while (encoder.Read(out byte[] data)) send(data);
     }
 
@@ -87,20 +95,11 @@ internal sealed class Capture(Node parent) : IDisposable
     {
         encoder.Reset();
         Level = 0;
-        if (player != null)
-        {
-            player.Stop();
-            player.QueueFree();
-            player = null;
-        }
-        if (ownsBus)
-        {
-            int index = AudioServer.GetBusIndex(Bus);
-            if (index > 0) AudioServer.RemoveBus(index);
-            ownsBus = false;
-        }
-        effect?.Dispose();
-        effect = null;
+        source?.Stop();
+        source?.Dispose();
+        source = null;
+        microphone?.Dispose();
+        microphone = null;
         if (restoreInput) ProjectSettings.SetSetting(Enable, false);
         restoreInput = false;
     }
@@ -119,8 +118,10 @@ internal sealed class Speaker(Node parent) : IDisposable
     private AudioStreamGeneratorPlayback? stream;
     private readonly Vector2[] stereo = new Vector2[Audio.Samples];
     public int Played { get; private set; }
+    private int full;
+    private int peak;
     public long SpeakingUntil { get; private set; }
-    public string Stats => $"played={Played} decodeP95ms={decoder.P95:F2} queuePeak={decoder.Peak} dropped={decoder.Dropped} errors={decoder.Failures}";
+    public string Stats => $"played={Played} full={full} decodedPeak={peak} decodeP95ms={decoder.P95:F2} queuePeak={decoder.Peak} dropped={decoder.Dropped} errors={decoder.Failures}";
 
     public void Feed(byte[] data) => decoder.Write(data);
 
@@ -141,6 +142,7 @@ internal sealed class Speaker(Node parent) : IDisposable
             bool audible = false;
             for (int i = 0; i < samples.Length; i++)
             {
+                peak = Math.Max(peak, Math.Abs((int)samples[i]));
                 float value = Math.Clamp(samples[i] * gain / 32768f, -1f, 1f);
                 audible |= Math.Abs(value) > .004f;
                 stereo[i] = new Vector2(value, value);
@@ -150,6 +152,7 @@ internal sealed class Speaker(Node parent) : IDisposable
                 Played++;
                 if (audible) SpeakingUntil = now + 240;
             }
+            else full++;
         }
     }
 

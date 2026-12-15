@@ -19,7 +19,7 @@ internal sealed class Call(SceneTree tree, Node owner, bool probe)
 {
     private readonly SteamLink link = new();
     private readonly Room room = new();
-    private readonly Capture capture = new(owner);
+    private readonly Capture capture = new();
     private readonly Dictionary<ulong, Teammate> people = [];
     private VoicePanel panel = null!;
     private long nextProbe, nextStatus, nextHealth;

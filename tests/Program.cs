@@ -167,3 +167,20 @@ for (int mask = 0; mask < 1 << count; mask++)
     cases++;
 }
 Console.WriteLine($"PASS {cases} simulated installation permutations");
+
+var senderPeer = new Peer(2, 20);
+var receiverPeer = new Peer(1, 10);
+for (int t = 0; t < 4; t++)
+{
+    long at = t * 1000;
+    receiverPeer.Accept(senderPeer.Probe(10), 20, at);
+    for (int j = 0; j < 50; j++)
+    {
+        byte[] media = senderPeer.Media(10, [1]);
+        if (t > 1 || j % 2 == 0)
+            receiverPeer.Accept(media, 20, at + j * 20);
+    }
+    senderPeer.Accept(receiverPeer.Probe(20), 10, at + 999);
+    Check(senderPeer.Degradation == new[] {1, 2, 1, 0}[t], "loss adaptation");
+}
+Console.WriteLine("PASS adaptive bitrate loss and recovery");
