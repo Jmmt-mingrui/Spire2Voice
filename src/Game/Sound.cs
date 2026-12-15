@@ -121,7 +121,7 @@ internal sealed class Speaker(Node parent) : IDisposable
     private int full;
     private int peak;
     public long SpeakingUntil { get; private set; }
-    public string Stats => $"played={Played} full={full} decodedPeak={peak} decodeP95ms={decoder.P95:F2} queuePeak={decoder.Peak} dropped={decoder.Dropped} errors={decoder.Failures}";
+    public string Stats => $"skips={stream?.GetSkips()} played={Played} full={full} decodedPeak={peak} decodeP95ms={decoder.P95:F2} queuePeak={decoder.Peak} dropped={decoder.Dropped} errors={decoder.Failures}";
 
     public void Feed(byte[] data) => decoder.Write(data);
 
@@ -133,7 +133,12 @@ internal sealed class Speaker(Node parent) : IDisposable
             {
                 player = new AudioStreamPlayer
                 {
-                    Stream = new AudioStreamGenerator { MixRate = Audio.Rate, BufferLength = .08f }
+                    MixTarget = AudioStreamPlayer.MixTargetEnum.Surround,
+                    Stream = new AudioStreamGenerator
+                    {
+                        MixRateMode = AudioStreamGenerator.AudioStreamGeneratorMixRate.Custom,
+                        MixRate = Audio.Rate, BufferLength = .08f
+                    }
                 };
                 parent.AddChild(player);
                 player.Play();
