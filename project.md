@@ -1,10 +1,10 @@
 # Spire2Voice — 产品定义与项目计划
 
-> 2026-12-15 更新 · 设计阶段，M0 待验证。本文描述首版目标和决策依据，所有测试结果以[实机验证清单](verification.md)中的记录为准。
+> 2026-12-15 更新 · 0.1.0 测试版，M0 部分验证。本文描述产品目标，参见[验证结果](results.md)与[实机验证清单](verification.md)。
 
 **产品目标**是让《杀戮尖塔 2》的临时队友在当前房间内直接交谈，无需加入外部频道、设置端口或部署服务器。对外名称使用「Spire2Voice — 联机语音聊天 / Co-op Voice Chat」，便于玩家与角色配音包区分。
 
-**下一步先做两项独立实验。** 一项用无音频的测试消息验证原版房主能否与安装者共玩，另一项在游戏内本地验证麦克风采集、编解码和回放。两项都通过后再开发双人通话。若任一项失败，先解决具体阻塞，再决定是否调整产品承诺。
+**当前优先验证多机互通。** 已在实际游戏内验证麦克风回放，并实现了多人通话的测试构建。现阶段只有一台可用的 Steam 客户端，先进行本地和模拟测试。仍需原版房主和两名安装者验证混装、成员发现与独立消息通道，才能通过 M0。
 
 ## 1. 用户与需求证据
 
@@ -64,17 +64,17 @@
 
 ### 3.1 成员发现与传输
 
-1. **混装**。拟在清单中声明 `affects_gameplay: false`。仍需在目标游戏版本实测原版房主和安装者房主两种情况。
-2. **发现**。先确认能从游戏提供的托管接口读取房间及其成员。候选方案是通过 [Steam 大厅成员数据](https://partner.steamgames.com/doc/api/isteammatchmaking?language=english#SetLobbyMemberData)写入自己的 `spire2voice` 字段，声明协议版本、编码能力和参与状态。元数据可能延迟，只用来发现候选人。验证进入战斗、重连后能否继续判断成员归属。
-3. **隔离**。评估 [Steam Networking Messages](https://partner.steamgames.com/doc/api/ISteamNetworkingMessages) 的独立通道。通道可能共用底层会话，须验证回调、读包和关闭操作不会干扰游戏。不得向游戏消息队列注入数据、抢读游戏消息或关闭游戏共用会话。无需玩家设置网络，不承诺点对点直连。
+1. **混装**。测试版已在清单中声明 `affects_gameplay: false`。仍需在目标游戏版本实测原版房主和安装者房主两种情况。
+2. **发现**。观察游戏的 Steam 房主或客户端连接，从房间读取成员，并通过 [Steam 大厅成员数据](https://partner.steamgames.com/doc/api/isteammatchmaking?language=english#SetLobbyMemberData)写入自己的 `spire2voice` 字段，以版本与会话标识声明参与状态，版本 1 固定使用 Opus。元数据可能延迟，只用来发现候选人。验证进入战斗、重连后能否继续判断成员归属。
+3. **隔离**。测试版使用 [Steam Networking Messages](https://partner.steamgames.com/doc/api/ISteamNetworkingMessages) 的独立通道。通道可能共用底层会话，须验证回调、读包和关闭操作不会干扰游戏。不得向游戏消息队列注入数据、抢读游戏消息或关闭游戏共用会话。无需玩家设置网络，不承诺点对点直连。
 4. **会话**。双方确认同房间、协议兼容且愿意接收后才允许发声。将传输层提供的对端身份与当前成员表核对，每次加入或重连使用新的会话标识。解码前检查发送者、会话、帧长度、序号与速率，丢弃迟到、重复或异常的帧。无法确认成员资格时暂停与该成员的语音。
 
 ### 3.2 音频与性能
 
 - **输入**。首先检查实际游戏的 `audio/driver/enable_input`。按 [Godot 麦克风文档](https://docs.godotengine.org/en/stable/classes/class_audiostreammicrophone.html)，输入需要启用该项。[系统权限受限时可能只返回静音](https://docs.godotengine.org/en/stable/classes/class_projectsettings.html#class-projectsettings-property-audio-driver-enable-input)，不能仅凭静音判定玩家拒绝授权。无法确认原因时提示检查设备与权限，提供仅收听选项。
-- **音频路径**。拟用 `AudioStreamMicrophone` 和专用总线上的 `AudioEffectCapture` 提取麦克风输入，避免混入游戏音效或队友声音。远端音频用 `AudioStreamGenerator` 播放。除用户主动进行本地测试外，不回放自己的声音。
-- **编码**。评估 [Concentus](https://www.nuget.org/packages/Concentus) 的托管 Opus 实现，先试单声道、20 ms 帧、24 kbps。每帧编码一次，向参与者分别发送。核对具体版本及其全部依赖后再决定是否采用。
-- **负载**。编解码放到后台，主线程只处理必要的引擎调用和界面更新。为收发队列设置帧数和帧龄上限，积压时优先淘汰旧帧。网络拥塞时试降至 16 或 8 kbps，处理持续超时则暂停语音并提示。M0 记录耗时，M2 依据实测确定队列上限和降级阈值。
+- **音频路径**。在开麦时临时启用引擎输入，关麦时还原。通过 `AudioStreamMicrophone` 的播放实例按 20 ms 间隔调用 `MixAudio`，直接读取麦克风，避免多声道总线重复采集。远端音频用 `AudioStreamGenerator` 播放。除用户主动进行本地测试外，不回放自己的声音。
+- **编码**。采用 [Concentus 1.1.7](https://www.nuget.org/packages/Concentus/1.1.7) 的托管 Opus 实现，16 kHz 单声道、20 ms 帧、初始 24 kbps。每帧编码一次，向参与者分别发送。
+- **负载**。编解码放到后台，主线程只处理必要的引擎调用和界面更新。为收发队列设置帧数和帧龄上限，积压时优先淘汰旧帧。网络拥塞时试降至 16 或 8 kbps，处理持续超时则暂停语音并提示。测试版每个工作队列最多 5 帧，超过 100 ms 丢弃。收到的媒体若已在本地 Steam 队列中等待超过 150 ms 则丢弃。M2 还需用多机结果校准。
 
 ### 3.3 工坊约束
 

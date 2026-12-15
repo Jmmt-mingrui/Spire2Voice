@@ -2,36 +2,44 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-> **Design stage. No installable build yet.** This repository contains only documentation and a license. Mixed lobbies, microphone capture, and voice transport over Steam still need in-game testing.
+> **0.1.0 test build · Windows Steam v0.115.0**
+> Local microphone playback has been tested in-game. Calls between separate machines and mixed lobbies with unmodded players still need verification. There is no public Workshop release.
 
-Spire2Voice aims to let pickup groups talk in-game without setting up a separate voice channel, forwarding ports, or hosting a server. The first release targets 2–4 players on the Windows Steam version of *Slay the Spire 2*.
+Spire2Voice aims to let 2–4 players talk in their current co-op lobby without setting up an external channel. It doesn't change cards, combat, or saves. Matchmaking and text chat are outside its scope.
 
-## Who can hear me?
+## Install or remove
 
-Here’s how we plan to handle voice in the first release.
+1. [Build from source](development.md) or obtain a test archive. Check the ZIP's SHA-256 and close the game.
+2. Browse local files in Steam. Extract the entire `Spire2Voice` folder under `mods` in the game directory. Create `mods` if needed. Check that `mods/Spire2Voice/` directly contains `Spire2Voice.json`, `Spire2Voice.dll`, and `Concentus.dll`.
+3. Launch through Steam. Read the game's mod warning, decide whether to enable the mod, and restart if prompted. Use the game's modded profiles and leave existing saves in place.
+4. To uninstall, close the game, move the `mods/Spire2Voice` folder out of the game directory, and remove any test launch options.
 
-- **Only teammates in your lobby who join voice with a compatible version can hear you.** Compatible clients will connect automatically. We aim to support unmodded hosts and teammates. If you’re the only one with the mod, it won’t capture or send your voice.
-- **Push-to-talk by default.** Release the key to stop. An optional toggle mode lets you press once to speak and again to stop, with a visible indicator while the mic is live. After losing focus or disconnecting, you’ll need to activate the mic again.
-- **Listen without a microphone.** Adjust each teammate’s volume (0%–200%) or mute them locally. Muting someone only changes what you hear. They may still hear you. Leave voice to stop audio in both directions.
-- **Switching lobbies ends the previous call.** The mod will buffer audio in memory only and won’t save recordings. Other participants can still record or stream what they hear.
+## Talk and listen
 
-During combat, the panel will collapse to show active speakers and your mic status. The UI will follow the game language, with English and Simplified Chinese planned for launch.
+Open the top-right status bar in a Steam co-op lobby. The mod looks for compatible teammates in the same lobby. In normal use it won't open the mic if you're the only one with the mod or no peers are connected.
 
-## Scope
-
-Voice chat stays in the current lobby. The project excludes matchmaking, lobby browsing, text chat, and cross-lobby calls. It won’t change cards, relics, combat, RNG, or saves.
-
-## Roadmap
-
-| Stage | Acceptance criteria |
+| Control | Action |
 | --- | --- |
-| M0 · Feasibility | Verify mixed lobbies, member discovery, isolated test messages, and local mic playback in-game |
-| M1 · Two-player voice | Test two-way calls, mic controls, listen-only mode, disconnects, and lobby changes |
-| M2 · Four-player co-op | Test installation combinations, the HUD, per-player volume and mute, and poor network conditions |
-| M3 · Release | Meet performance and stability targets, review both languages and dependency licenses, and test distribution |
+| Hold **V** | Talk while held, release to stop |
+| Click the mic mode | Cycle through toggle with V, listen only, and hold to talk. Changing modes closes the mic |
+| Click Mic off or switch windows | Stop speaking. Press again after regaining focus |
+| Adjust a player's volume or mute | Change local playback from 0% to 200%. Muted players can still hear you |
+| Leave voice | Stop all voice traffic and playback while staying in the game. Click Join voice to return |
 
-Steam Workshop is the preferred channel, subject to [Workshop review](https://megacrit.com/sts2-mod-rules/). We also plan to offer manual downloads on GitHub Releases with supported game versions and SHA-256 checksums.
+Use the default system devices. Headphones are recommended. Allow a moment for mic startup. If input is unavailable, check OS permissions and the default microphone, then change modes to retry. The panel follows the game language and supports English and Simplified Chinese.
 
-[Project plan (Chinese)](project.md) · [In-game test checklist (Chinese)](verification.md) · [MIT License](LICENSE)
+Audio is buffered in memory only. Other people may record or stream what they hear. A connection indicator cannot confirm that a teammate heard you.
 
-An independent community project unaffiliated with Mega Crit.
+## Diagnostics
+
+Temporarily set one of these Steam launch options, including the initial `--`. **Remove it and restart to return to normal voice mode.**
+
+| Option | Behavior |
+| --- | --- |
+| `-- --spire2voice-local-test` | Wear headphones and keep the window focused. Two tones play during a 10-second countdown, then the mic plays back locally for 5 seconds. Esc cancels and F8 repeats after the test. No network transmission |
+| `-- --spire2voice-self-test` | Send control messages and synthetic audio packets to your own Steam account. No mic or sound output |
+| `-- --spire2voice-probe` | Exchange control messages between compatible lobby members. No mic or playback. Use on every modded test client |
+
+[Build and diagnostics](development.md) · [Test results (Chinese)](results.md) · [In-game checklist (Chinese)](verification.md) · [Plan (Chinese)](project.md) · [MIT License](LICENSE)
+
+Independent project unaffiliated with Mega Crit. Concentus is distributed under its [own license](Concentus.LICENSE.txt).
