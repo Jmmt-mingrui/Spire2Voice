@@ -55,3 +55,20 @@ Select-String -Path "$env:APPDATA\SlayTheSpire2\logs\godot.log" -SimpleMatch '[S
 - `Steam self test` reports control packets and synthetic Opus frames returned to the same Steam account. Separate `expired`, `unknown` and `invalid` counters distinguish local queue age, sender or envelope mismatch, and protocol rejection.
 - `probe` logs the lobby size including yourself and the number of compatible peers excluding yourself. In probe mode, `mediaSent` and `captured` should remain zero.
 - 若出现 `input unavailable`，检查 Windows 桌面应用麦克风权限和默认设备。若出现 `voice disabled`，退出游戏，确认游戏版本和安装包，再带脱敏日志报告。切勿用启动参数长期自动开麦。
+
+## Check one run / 检查单次运行
+
+Run the matching command after the game reaches its main menu or the selected test ends. Windows defaults to the current game log. Pass a path after the mode to inspect a previous run. The script prints only selected counters.
+
+在主菜单加载完成或对应测试结束后运行。Windows 默认读取当前游戏日志。也可在模式后指定历史日志文件路径。命令只输出指定的计数，不转发原始日志。
+
+```powershell
+python tools/check_log.py normal
+python tools/check_log.py self
+python tools/check_log.py probe
+```
+
+- `normal` 检查普通模式加载和房间监听器启动。
+- `self` 检查探针收发统计和 250 个合成包的解码，过期探针单列。只证明当前账号自测。
+- `probe` 需要多人房间中收到其他安装者的消息，检查采集、媒体发送、发送错误计数为零。每台安装模组的电脑都要检查，单端通过不能证明双向互通。
+- `INCOMPLETE` 表示证据缺失或条件不满足，退出码为 1。`PASS` 只涵盖对应检查，不能据此勾选整套实机清单。引擎告警另行统计。

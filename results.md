@@ -30,3 +30,9 @@ Steam self test sent=30 errors=0 lastError= expired=1 unknown=0 invalid=0 receiv
 ## 发布判断
 
 **继续作为测试版。** 真实多人验收仍需至少两台设备通话、三台设备测原版房主混装、四台设备测同时说话。未验证四人帧时间增幅、端到端延迟、连续 30 分钟实机稳定性或工坊审核。详见[实机清单](verification.md)。
+
+## 测试包复核
+
+`Spire2Voice-0.1.0-test.zip` 的 SHA-256 为 `4fd12c9dface5c1d94c38ee4c67ac1b4d6ba3b29077fecdf51a0f4beb584842b`。从 ZIP 解压后重新安装，五个文件与安装目录逐字节一致。无自测参数启动，游戏进入主菜单，日志显示输入初始关闭、房间监听器处于普通模式。本轮有一条引擎任务告警。
+
+`tools/check_log.py` 已用真实日志验证。普通启动及修复后的 Steam 自测符合各自的检查条件，修复前 250 个媒体包发送失败的日志返回 `INCOMPLETE`。这些检查不覆盖真实队友的听感或存档行为。
