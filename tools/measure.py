@@ -119,7 +119,7 @@ def main():
             rows = measurements(stream, args.metric)
             results = (frames if args.metric == "frames" else latency)(rows)
     except (OSError, UnicodeError, csv.Error, KeyError, ValueError, InvalidOperation):
-        sys.exit("Invalid data. Check CSV fields, units and trial IDs against verification.md.")
+        sys.exit("Invalid data. Check CSV fields, units and trial IDs against docs/testing/checklist.md.")
     for ok, text in results:
         print("WITHIN_TARGET" if ok else "CHECK_REQUIRED", text)
     return 0 if all(ok for ok, _ in results) else 1

@@ -1,6 +1,14 @@
 # Spire2Voice 本机验证记录
 
-2026-12-15 · Windows Steam 游戏 v0.115.0（游戏提交 `5b7e59a8`），.NET 9.0.321 在 WSL2 编译，Windows 实际游戏运行。测试设备使用 48 kHz 混音，主总线报告 4 对声道。只有一个可用 Steam 账号。以下记录可用[开发说明](development.md)中的命令及[启动选项](README.zh-CN.md)复测。
+2026-12-15 · Windows Steam 游戏 v0.115.0（游戏提交 `5b7e59a8`），.NET 9.0.321 在 WSL2 编译，Windows 实际游戏运行。测试设备使用 48 kHz 混音，主总线报告 4 对声道。只有一个可用 Steam 账号。以下记录可用[开发说明](../maintainers/development.md)中的命令及[启动选项](../troubleshooting.md)复测。
+
+## v0.1.1-test.3 预发布检查
+
+此轮保留 0.1.1 的游戏逻辑和独立档案行为。更新了打包、构建身份校验、CI 与玩家说明。测试序号属于压缩包和 Git 标签，游戏清单仍显示 0.1.1。
+
+- 本机引用游戏程序集重新编译，模组与测试项目均为零警告、零错误。对 DLL 的托管元数据核对版本和源提交。
+- 12 路实时模拟主动丢弃 682 包，解码 6,518 帧，码率从 24 降至 16、8 再恢复到 24 kbps。长流量测试 1,080,000 包，主动丢弃 27,000，解码 1,053,000，用时 62.7 秒。
+- [CI 记录](https://github.com/Jmmt-mingrui/Spire2Voice/actions/workflows/ci.yml)和[发布复核记录](https://github.com/Jmmt-mingrui/Spire2Voice/actions/workflows/prerelease.yml)单独保留。此前的麦克风及游戏启动观察沿用下方历史结果。本轮未启动游戏、未接入其他账号。
 
 ## 档案模式核对
 
@@ -46,7 +54,7 @@ Steam self test sent=30 errors=0 lastError= expired=1 unknown=0 invalid=0 receiv
 
 ## 发布判断
 
-**继续作为测试版。** 真实多人验收仍需至少两台设备通话、三台设备测原版房主混装、四台设备测同时说话。未验证四人帧时间增幅、端到端延迟、连续 30 分钟实机稳定性或工坊审核。详见[实机清单](verification.md)。
+**继续作为测试版。** 真实多人验收仍需至少两台设备通话、三台设备测原版房主混装、四台设备测同时说话。未验证四人帧时间增幅、端到端延迟、连续 30 分钟实机稳定性或工坊审核。详见[实机清单](checklist.md)。
 
 ## 测试包复核
 

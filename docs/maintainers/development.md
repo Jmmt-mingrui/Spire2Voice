@@ -14,16 +14,16 @@ Run in the repository root. Replace the example path with your game folder. If t
 $env:GameDir = 'C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2'
 dotnet build src -c Release
 dotnet run --project tests -c Release -- src/bin/Release/net9.0/Spire2Voice.dll
-python tools/package.py
-Get-FileHash artifacts/Spire2Voice-0.1.1-test.2.zip -Algorithm SHA256
+python tools/package.py v0.1.1-test.3
+Get-FileHash artifacts/Spire2Voice-0.1.1-test.3.zip -Algorithm SHA256
 ```
 
 ```bash
 export GameDir='/mnt/d/Steam/steamapps/common/Slay the Spire 2'
 dotnet build src -c Release
 dotnet run --project tests -c Release -- src/bin/Release/net9.0/Spire2Voice.dll
-python3 tools/package.py
-(cd artifacts && sha256sum -c Spire2Voice-0.1.1-test.2.zip.sha256)
+python3 tools/package.py v0.1.1-test.3
+(cd artifacts && sha256sum -c Spire2Voice-0.1.1-test.3.zip.sha256)
 ```
 
 The packager checks the expected Concentus binary, archives a bilingual profile warning, the manifest, two managed DLLs and both licenses, then compares every archived file against the build. The ZIP and checksum go to `artifacts/`. Never publish the game's DLLs.
@@ -43,19 +43,19 @@ The 12-second `--realtime` check runs the actual encoder and decoder workers wit
 
 `--realtime` 在四个模拟客户端上按真实节拍运行编解码线程，加入抖动和丢包，逐路核对主频及码率恢复。每路至少要解码 420 帧，主频匹配率至少 95%。
 
-The optional stress run simulates 90,000 20 ms frames per sender with four senders and twelve receive streams. It runs as fast as possible. For real network, timing and game stability tests see [verification.md](verification.md).
+The optional stress run simulates 90,000 20 ms frames per sender with four senders and twelve receive streams. It runs as fast as possible. For real network, timing and game stability tests see [verification.md](../testing/checklist.md).
 
 压力测试模拟每人 90,000 帧，四路编码、十二路解码，尽快运行完毕。模拟时间不能用于证明实机稳定性或游戏帧率。
 
-The Python tests check log redaction and the offline frame-time and latency calculations. See [E1 and E2](verification.md#复核-e1-和-e2-的测量值) for CSV formats and commands. Keep raw data in the ignored `artifacts/` folder.
+The Python tests check log redaction and the offline frame-time and latency calculations. See [E1 and E2](../testing/checklist.md#复核-e1-和-e2-的测量值) for CSV formats and commands. Keep raw data in the ignored `artifacts/` folder.
 
-Python 测试覆盖日志脱敏、帧时间和端到端延迟统计。[E1、E2 复核说明](verification.md#复核-e1-和-e2-的测量值)提供 CSV 格式与命令。测量文件建议保存在不受 Git 跟踪的 `artifacts/` 目录。
+Python 测试覆盖日志脱敏、帧时间和端到端延迟统计。[E1、E2 复核说明](../testing/checklist.md#复核-e1-和-e2-的测量值)提供 CSV 格式与命令。测量文件建议保存在不受 Git 跟踪的 `artifacts/` 目录。
 
 ## Diagnostics / 日志
 
-See [English](README.md) or [中文](README.zh-CN.md) for temporary Steam launch flags. In PowerShell, show just this mod's diagnostics with the following command.
+See [troubleshooting](../troubleshooting.md) for temporary Steam launch flags. In PowerShell, show just this mod's diagnostics with the following command.
 
-启动选项见上方说明。在 PowerShell 中只筛选本模组的日志，不要上传含账号、路径等信息的完整游戏日志。
+启动选项见[故障排查](../troubleshooting.md)。在 PowerShell 中只筛选本模组的日志，不要上传含账号、路径等信息的完整游戏日志。
 
 ```powershell
 Select-String -Path "$env:APPDATA\SlayTheSpire2\logs\godot.log" -SimpleMatch '[Spire2Voice]'
