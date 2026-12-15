@@ -184,3 +184,6 @@ for (int t = 0; t < 4; t++)
     Check(senderPeer.Degradation == new[] {1, 2, 1, 0}[t], "loss adaptation");
 }
 Console.WriteLine("PASS adaptive bitrate loss and recovery");
+
+AssemblyChecks.Verify(typeof(Concentus.Structs.OpusEncoder).Assembly.Location);
+foreach (var file in args) AssemblyChecks.Verify(file);
