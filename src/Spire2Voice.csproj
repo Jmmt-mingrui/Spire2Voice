@@ -6,7 +6,7 @@
     <Error Condition="!Exists('$(GameData)/sts2.dll')" Text="Set GameDir to the Slay the Spire 2 installation directory or GameData to its managed assembly directory." />
   </Target>
   <ItemGroup>
-    <Reference Include="sts2;GodotSharp;Steamworks.NET">
+    <Reference Include="sts2;GodotSharp;Steamworks.NET;0Harmony">
       <HintPath>$(GameData)/%(Identity).dll</HintPath>
       <Private>false</Private>
     </Reference>
