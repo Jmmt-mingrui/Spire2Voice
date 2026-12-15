@@ -186,4 +186,5 @@ for (int t = 0; t < 4; t++)
 Console.WriteLine("PASS adaptive bitrate loss and recovery");
 
 AssemblyChecks.Verify(typeof(Concentus.Structs.OpusEncoder).Assembly.Location);
-foreach (var file in args) AssemblyChecks.Verify(file);
+foreach (var file in args.Where(a => a != "--stress")) AssemblyChecks.Verify(file);
+if (args.Contains("--stress")) Stress.Run();
