@@ -140,7 +140,7 @@ internal sealed class SteamLink(bool probe = false)
                 }
                 long age = clock - message.m_usecTimeReceived.m_SteamNetworkingMicroseconds;
                 // Control packets have no payload and can survive a short game load.
-                if (age > (message.m_cbSize == Wire.Header ? 1000000 : 150000))
+                if (age > (message.m_cbSize == Wire.Header ? 1000000 : 1000L * Wire.MediaLifetime))
                 {
                     Expired++;
                     continue;

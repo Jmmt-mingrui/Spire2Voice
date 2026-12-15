@@ -141,7 +141,7 @@ internal sealed class LocalTest(SceneTree tree, Node owner)
                 maxOutput = -200;
             }
             Meter();
-            input.Tick(now, 24, speaker.Feed);
+            input.Tick(now, 24, (data, _) => speaker.Feed(data));
             speaker.Tick(now, .4f);
             if (now >= nextReading)
             {

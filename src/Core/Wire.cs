@@ -15,6 +15,7 @@ internal static class Wire
     public const int MaxPayload = 256;
     public const int MaxPacket = Header + MaxPayload;
     public const int Expiry = 2200;
+    public const int MediaLifetime = 150;
 
     // Probe-only clients must never make a normal client's microphone eligible.
     public static string Advertise(ulong epoch, bool probe = false) =>
@@ -72,6 +73,7 @@ internal sealed class Peer(ulong id, ulong epoch)
     public readonly ulong Id = id;
     public readonly ulong Epoch = epoch;
     private long lastHello = -Wire.Expiry;
+    private long readySince;
     private uint helloSeq, voiceSeq, sentHello, sentVoice;
     private long window;
     private int packets;
@@ -83,6 +85,11 @@ internal sealed class Peer(ulong id, ulong epoch)
     public int Degradation { get; private set; }
 
     public bool Ready(long now) => now - lastHello < Wire.Expiry;
+    // A queued frame must not reach someone who joined or reconnected
+    // while the encoder was processing it.
+    public bool CanSend(long capturedAt, long now) =>
+        Ready(now) && capturedAt >= readySince && capturedAt <= now && now - capturedAt <= Wire.MediaLifetime;
+
     public byte[] Probe(ulong local) => Wire.Build(Kind.Hello, local, Epoch, ++sentHello, Received);
     public byte[] Media(ulong local, byte[] frame) => Wire.Build(Kind.Voice, local, Epoch, ++sentVoice, Received, frame);
 
@@ -99,6 +106,7 @@ internal sealed class Peer(ulong id, ulong epoch)
         {
             if (helloSeq != 0) LostProbes += (uint)distance - 1;
             Probes++;
+            if (!Ready(now)) readySince = now;
             lastHello = now;
             // Evaluate cumulative acknowledgements over at least one second of speech.
             if (sentVoice - sentAtReport >= 50 && count >= reported && count <= sentVoice)

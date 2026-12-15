@@ -16,7 +16,12 @@ internal sealed class Capture() : IDisposable
     private string[] devices = [];
     private long nextDeviceCheck;
     private bool signal;
-    private readonly Codec<(short[], int), byte[]> encoder = new(Audio.Encoder);
+    private readonly Codec<(short[] Pcm, int Kbps, long At), (byte[] Data, long At)> encoder = new(() =>
+    {
+        var encode = Audio.Encoder();
+        return input => (encode((input.Pcm, input.Kbps)), input.At);
+    });
+    private int baselineErrors;
     public bool Active => source != null;
     public int Frames { get; private set; }
     public int Level { get; private set; }
@@ -42,15 +47,16 @@ internal sealed class Capture() : IDisposable
         devices = AudioServer.GetInputDeviceList();
         nextDeviceCheck = now + 250;
         signal = false;
+        baselineErrors = encoder.Failures;
     }
 
-    public void Tick(long now, int bitrate, Action<byte[]> send)
+    public void Tick(long now, int bitrate, Action<byte[], long> send)
     {
         if (!Active) { Start(now); return; }
         if (!source!.IsPlaying() || now >= nextDeviceCheck && !AudioServer.GetInputDeviceList().SequenceEqual(devices))
             throw new InvalidOperationException("Microphone changed");
         if (now >= nextDeviceCheck) nextDeviceCheck = now + 250;
-        if (encoder.Failures > 0) throw new InvalidOperationException("Encoder failed");
+        if (encoder.Failures != baselineErrors) throw new InvalidOperationException("Encoder failed");
         // A stalled main thread must not replay old audio on recovery.
         if (now - nextBlock > 500) throw new InvalidOperationException("Capture suspended");
         if (now - nextBlock >= 100)
@@ -63,6 +69,7 @@ internal sealed class Capture() : IDisposable
         }
         while (now >= nextBlock)
         {
+            long capturedAt = nextBlock - 20;
             nextBlock += 20;
             var input = source.MixAudio(1, block);
             if (input.Length != block) throw new InvalidOperationException("No microphone input");
@@ -85,23 +92,29 @@ internal sealed class Capture() : IDisposable
             signal |= peak > 0;
             Frames++;
             // A disabled device can return all zeros. Do not send those as speech.
-            if (signal) encoder.Write((samples, bitrate));
+            if (signal) encoder.Write((samples, bitrate, capturedAt));
         }
         if (now - lastSignal > 3000) throw new InvalidOperationException("No input signal");
-        while (encoder.Read(out byte[] data)) send(data);
+        while (encoder.Read(out var frame)) send(frame.Data, frame.At);
     }
 
     public void Stop()
     {
         encoder.Reset();
         Level = 0;
-        source?.Stop();
-        source?.Dispose();
-        source = null;
-        microphone?.Dispose();
-        microphone = null;
-        if (restoreInput) ProjectSettings.SetSetting(Enable, false);
-        restoreInput = false;
+        try
+        {
+            source?.Stop();
+        }
+        finally
+        {
+            if (restoreInput) ProjectSettings.SetSetting(Enable, false);
+            restoreInput = false;
+            source?.Dispose();
+            source = null;
+            microphone?.Dispose();
+            microphone = null;
+        }
     }
 
     public void Dispose()

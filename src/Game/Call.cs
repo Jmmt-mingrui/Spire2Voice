@@ -32,7 +32,7 @@ internal sealed class Call(SceneTree tree, Node owner, bool probe)
     public void Attach()
     {
         panel = new VoicePanel(owner, ChangeMode, Toggle, Stop);
-        room.Stopped += () => { if (capture.Active) capture.Stop(); };
+        room.Stopped += capture.Stop;
         room.Removed += id =>
         {
             if (people.TryGetValue(id, out var person)) person.Output.Silence();
@@ -115,12 +115,12 @@ internal sealed class Call(SceneTree tree, Node owner, bool probe)
         if (!probe && room.Joined && !target.Muted && target.Volume > 0) target.Output.Feed(frame);
     }
 
-    private void Send(byte[] data)
+    private void Send(byte[] data, long capturedAt)
     {
         long now = System.Environment.TickCount64;
         if (!room.Mic.Live || !tree.Root.HasFocus() || LobbyWatch.Current(now).m_SteamID != room.Lobby) return;
         foreach (var peer in room.Peers.Values)
-            if (peer.Ready(now)) link.Send(peer, peer.Media(room.Epoch, data), false);
+            if (peer.CanSend(capturedAt, now)) link.Send(peer, peer.Media(room.Epoch, data), false);
     }
 
     private void Tick()
@@ -152,6 +152,7 @@ internal sealed class Call(SceneTree tree, Node owner, bool probe)
         }
         if (room.Lobby != link.Lobby.m_SteamID) Reset(link.Lobby.m_SteamID);
         Discover(now);
+        room.Expire(now);
         if (room.Joined) link.Pump(room.Epoch, room.Peers, now, Receive);
         bool focus = tree.Root.HasFocus() && tree.Root.GuiGetFocusOwner() is not (LineEdit or TextEdit);
         room.Input(now, key, focus, !probe && !suspended);

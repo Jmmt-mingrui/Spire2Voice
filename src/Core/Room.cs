@@ -73,6 +73,13 @@ internal sealed class Room
         return severity switch { 0 => 24, 1 => 16, _ => 8 };
     }
 
+    // Run before incoming hellos are applied. Resuming a timed-out connection
+    // during this very frame must not preserve a live toggle.
+    public void Expire(long now)
+    {
+        if (Mic.Live && !peers.Values.Any(peer => peer.Ready(now))) Stop();
+    }
+
     public void Input(long now, bool key, bool focused, bool enabled)
     {
         bool wasLive = Mic.Live;
