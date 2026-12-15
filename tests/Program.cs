@@ -111,3 +111,59 @@ Check(SpinWait.SpinUntil(() => worker.Processed == 2, 2000), "worker ready");
 Thread.Sleep(130);
 Check(!worker.Read(out _), "expired audio");
 Console.WriteLine("PASS bounded worker, in-flight cancellation, error recovery, expiry");
+
+var room = new Room();
+room.Change(100);
+ulong old = room.Epoch;
+room.Observe(2, 12);
+var remote = new Peer(1, old);
+room.Input(0, true, true, true);
+Check(!room.Mic.Live, "metadata is not a handshake");
+room.Peers[2].Accept(remote.Probe(12), old, 0);
+room.Input(1, false, true, true);
+room.Input(2, true, true, true);
+Check(room.Mic.Live, "room speech");
+room.Remove(2);
+Check(!room.Mic.Live, "last remote left");
+room.Leave();
+room.Change(0);
+room.Change(100);
+Check(!room.Joined, "stay out on reconnect");
+room.Join();
+Check(room.Epoch != old && !room.Mic.Live, "fresh session");
+room.Change(300);
+Check(room.Joined && room.Peers.Count == 0 && !room.Mic.Live, "new room");
+Console.WriteLine("PASS room lifecycle and explicit leave");
+
+int cases = 0;
+for (int count = 2; count <= 4; count++)
+for (int mask = 0; mask < 1 << count; mask++)
+{
+    var clients = Enumerable.Range(0, count).Select(i => new Room()).ToArray();
+    for (int i = 0; i < count; i++)
+        if ((mask & (1 << i)) != 0) clients[i].Change(1);
+    for (int i = 0; i < count; i++)
+    for (int j = 0; j < count; j++)
+        if (j != i) clients[i].Observe((ulong)j, clients[j].Epoch);
+    for (int i = 0; i < count; i++)
+    {
+        var sender = clients[i];
+        foreach (var (id, peer) in sender.Peers)
+        {
+            var receiver = clients[id];
+            var other = receiver.Peers[(ulong)i];
+            Check(other.Accept(peer.Probe(sender.Epoch), receiver.Epoch, 0) == Kind.Hello, "matrix discovery");
+            Check(other.Accept(peer.Media(sender.Epoch, [1]), receiver.Epoch, 10) == Kind.Voice, "matrix media");
+        }
+    }
+    foreach (var client in clients)
+    {
+        client.Input(20, true, true, true);
+        bool expected = client.Joined && clients.Count(c => c.Joined) > 1;
+        Check(client.Mic.Live == expected, "voice eligibility");
+        client.Input(3000, true, true, true);
+        Check(!client.Mic.Live, "timeout");
+    }
+    cases++;
+}
+Console.WriteLine($"PASS {cases} simulated installation permutations");
