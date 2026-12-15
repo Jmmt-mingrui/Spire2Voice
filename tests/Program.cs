@@ -61,3 +61,53 @@ for (int i = 0; i < 10000; i++)
     Check(!Wire.Read(bytes, 1, 2, out _, out _, out _), "invalid wire data");
 }
 Console.WriteLine("PASS discovery, session isolation, rate limits, 10000 invalid packets");
+
+var encoders = Enumerable.Range(0, 4).Select(_ => Audio.Encoder()).ToArray();
+var decoders = Enumerable.Range(0, 12).Select(_ => Audio.Decoder()).ToArray();
+foreach (int rate in new[] { 24, 16, 8 })
+{
+    long energy = 0;
+    int total = 0;
+    for (int t = 0; t < 100; t++)
+    for (int sender = 0; sender < 4; sender++)
+    {
+        var pcm = new short[Audio.Samples];
+        for (int n = 0; n < pcm.Length; n++)
+            pcm[n] = (short)(12000 * Math.Sin(2 * Math.PI * (300 + sender * 100) * n / Audio.Rate));
+        byte[] bytes = encoders[sender]((pcm, rate));
+        Check(bytes.Length is > 0 and <= Wire.MaxPayload, "bounded Opus frame");
+        total += bytes.Length;
+        for (int i = 0; i < 3; i++)
+        {
+            short[] decoded = decoders[sender * 3 + i](bytes);
+            energy += decoded.Sum(x => (long)x * x);
+        }
+    }
+    Console.WriteLine($"energy {energy}, bytes {total}");
+    Check(energy > 100000000, "non-silent output");
+    Console.WriteLine($"PASS Opus {rate} kbps, 4 encoders → 12 decoders, mean {total / 400.0:F1} bytes");
+}
+
+using var entered = new ManualResetEventSlim();
+using var release = new ManualResetEventSlim();
+using var worker = new Codec<int, int>(() => n =>
+{
+    if (n == 1) { entered.Set(); release.Wait(2000); }
+    if (n == -1) throw new InvalidDataException();
+    return n;
+});
+worker.Write(1);
+Check(entered.Wait(2000), "worker started");
+for (int i = 0; i < 100; i++) worker.Write(i);
+Check(worker.Peak == 5 && worker.Dropped == 95, "queue limit");
+worker.Reset();
+release.Set();
+worker.Write(-1);
+worker.Write(999);
+Check(SpinWait.SpinUntil(() => worker.Processed == 1, 2000), "worker recovered");
+Check(worker.Failures == 1 && worker.Read(out var output) && output == 999 && !worker.Read(out _), "flush in-flight");
+worker.Write(123);
+Check(SpinWait.SpinUntil(() => worker.Processed == 2, 2000), "worker ready");
+Thread.Sleep(130);
+Check(!worker.Read(out _), "expired audio");
+Console.WriteLine("PASS bounded worker, in-flight cancellation, error recovery, expiry");

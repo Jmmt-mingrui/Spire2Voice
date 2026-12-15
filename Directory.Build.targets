@@ -1,0 +1,10 @@
+<Project>
+  <!-- The net9 runtime provides the framework assemblies for this netstandard1.0 DLL. -->
+  <ItemGroup>
+    <PackageDownload Include="Concentus" Version="[1.1.7]" />
+    <Reference Include="Concentus">
+      <HintPath>$(NuGetPackageRoot)/concentus/1.1.7/lib/netstandard1.0/Concentus.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+</Project>
