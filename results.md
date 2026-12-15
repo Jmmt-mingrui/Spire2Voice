@@ -2,6 +2,14 @@
 
 2026-12-15 · Windows Steam 游戏 v0.115.0（游戏提交 `5b7e59a8`），.NET 9.0.321 在 WSL2 编译，Windows 实际游戏运行。测试设备使用 48 kHz 混音，主总线报告 4 对声道。只有一个可用 Steam 账号。以下记录可用[开发说明](development.md)中的命令及[启动选项](README.zh-CN.md)复测。
 
+## 档案模式核对
+
+在游戏 v0.115.0 的五份启动日志上运行 `tools/check_log.py profile`。两次成功加载 Spire2Voice 的记录均为 `modded`。三次未加载的记录均为 `vanilla`，其中一次明确使用 `--nomods`。这些观察仅能确认启动时所选的档案类别，不能说明所有版本都能成功完成首次复制。
+
+[Mega Crit 在 v0.111.1 的更新说明](https://store.steampowered.com/news/app/2868840/view/708914425087656392)中说明首次加载模组时会复制进度。当前游戏自带的 `MODDED_SAVE_COPY_POPUP` 也提示后续进度分开。未找到对已有模组档案重新导入或持续同步的官方入口。
+
+`Spire2Voice-0.1.1-test.2.zip` 在根目录增加 `BEFORE_INSTALL.txt`，安装目录内五个文件与原测试包逐字节一致。新压缩包 SHA-256 为 `ea987f68c81ea018bdb868a0fd20cb5ab0a735da7bddd06bc49bd3d3847bfc21`。
+
 ## 0.1.1 回归验证
 
 - **安装复测**。本机从 `Spire2Voice-0.1.1-test.zip` 解压安装，包内五个文件与游戏安装目录逐一相同。ZIP 的 SHA-256 为 `c275c5735468d31abdc160c002972cfbe7a001636895ae0f7e33d57b8333b245`。普通模式启动后已进入主菜单，模组日志为 `loading 0.1.1`、`inputEnabled=false`、`probe=False`。

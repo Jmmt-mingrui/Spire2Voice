@@ -5,7 +5,15 @@
 > **0.1.1 test build · Windows Steam v0.115.0**
 > Local microphone playback has been tested in-game. Calls between separate machines and mixed lobbies with unmodded players still need verification. There is no public Workshop release.
 
-Spire2Voice aims to let 2–4 players talk in their current co-op lobby without setting up an external channel. It doesn't change cards, combat, or saves. Matchmaking and text chat are outside its scope.
+Spire2Voice aims to let 2–4 players talk in their current co-op lobby without setting up an external channel. It doesn't change cards or combat. Matchmaking and text chat are outside its scope.
+
+## Check your profile before installing
+
+**The game uses a separate profile when mods are enabled.** Even if Spire2Voice is your only mod, unlocks, history, and ongoing runs may look different. Spire2Voice does not read or write progress files. The game selects the profile independently of `affects_gameplay: false`.
+
+- [Mega Crit's patch notes](https://store.steampowered.com/news/app/2868840/view/708914425087656392) describe an initial copy of unmodded saves on the first modded launch. Progress then diverges. Reinstalling a mod may leave an existing modded profile unchanged.
+- **To resume original progress**, close the game, temporarily set the Steam launch options to `--nomods`, and start the game. This skips all mods, including Spire2Voice. Remove the flag to enable mods again. If no mods are installed, launch normally.
+- If progress looks different, check the launch mode and profile slot before taking any action. Avoid deleting, overwriting, or merging saves. The [log checker](development.md) can identify the active profile with its `profile` command.
 
 ## Install or remove
 

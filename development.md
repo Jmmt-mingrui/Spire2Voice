@@ -15,7 +15,7 @@ $env:GameDir = 'C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2'
 dotnet build src -c Release
 dotnet run --project tests -c Release -- src/bin/Release/net9.0/Spire2Voice.dll
 python tools/package.py
-Get-FileHash artifacts/Spire2Voice-0.1.1-test.zip -Algorithm SHA256
+Get-FileHash artifacts/Spire2Voice-0.1.1-test.2.zip -Algorithm SHA256
 ```
 
 ```bash
@@ -23,12 +23,12 @@ export GameDir='/mnt/d/Steam/steamapps/common/Slay the Spire 2'
 dotnet build src -c Release
 dotnet run --project tests -c Release -- src/bin/Release/net9.0/Spire2Voice.dll
 python3 tools/package.py
-(cd artifacts && sha256sum -c Spire2Voice-0.1.1-test.zip.sha256)
+(cd artifacts && sha256sum -c Spire2Voice-0.1.1-test.2.zip.sha256)
 ```
 
-The packager checks the expected Concentus binary, archives the manifest, two managed DLLs and both licenses, then compares every archived file against the build. The ZIP and checksum go to `artifacts/`. Never publish the game's DLLs.
+The packager checks the expected Concentus binary, archives a bilingual profile warning, the manifest, two managed DLLs and both licenses, then compares every archived file against the build. The ZIP and checksum go to `artifacts/`. Never publish the game's DLLs.
 
-打包脚本核对 Concentus 哈希，只收录模组清单、两个托管 DLL 和两份许可，并逐个核对解压后的内容。输出在 `artifacts/`，不要分发游戏程序集。
+打包脚本核对 Concentus 哈希，收录安装前的档案说明、模组清单、两个托管 DLL 和两份许可，并逐个核对解压后的内容。输出在 `artifacts/`，不要分发游戏程序集。
 
 ## Core checks / 独立测试
 

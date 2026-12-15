@@ -23,16 +23,19 @@ if sha256(codec.read_bytes()).hexdigest() != "9a16c901fbf32deccfb9560cdc86c467e0
     raise SystemExit("Unexpected Concentus binary.")
 files = [source / "Spire2Voice.json", source / "Spire2Voice.dll", codec,
          root / "LICENSE", root / "Concentus.LICENSE.txt"]
-archive = output / f"Spire2Voice-{manifest['version']}-test.zip"
+# Keep the warning visible before installation and outside the game's mod folder.
+entries = {"BEFORE_INSTALL.txt": root / "BEFORE_INSTALL.txt"}
+entries.update({"Spire2Voice/" + file.name: file for file in files})
+archive = output / f"Spire2Voice-{manifest['version']}-test.2.zip"
 with ZipFile(archive, "w") as package:
-    for file in files:
-        info = ZipInfo("Spire2Voice/" + file.name)
+    for name, file in entries.items():
+        info = ZipInfo(name)
         info.create_system = 3
         info.external_attr = 0o100644 << 16
         package.writestr(info, file.read_bytes(), compress_type=ZIP_DEFLATED)
 with ZipFile(archive) as package:
-    for file in files:
-        if package.read("Spire2Voice/" + file.name) != file.read_bytes():
+    for name, file in entries.items():
+        if package.read(name) != file.read_bytes():
             raise SystemExit("Archive verification failed.")
 result = f"{sha256(archive.read_bytes()).hexdigest()}  {archive.name}\n"
 archive.with_suffix(".zip.sha256").write_text(result, encoding="ascii")

@@ -1,0 +1,25 @@
+Spire2Voice 测试版 | Before installing
+
+重要：原版和模组进度分开
+
+启用模组会让游戏切换到模组档案。首次启动可能复制原版进度，后续两边分别保存。
+如果要继续原版对局，请退出游戏，在 Steam 启动选项里临时填入 --nomods 再启动。
+这会停用全部模组，包括语音。不要删除或覆盖存档。
+若没有安装任何模组，正常启动即可。
+
+安装：退出游戏，把 ZIP 中的 Spire2Voice 文件夹放到游戏目录的 mods 下。
+使用：在联机房间中按住 V 发言，松开停止。测试版尚未完成多机验证。
+
+Important: Modded and original progress are separate
+
+Loading mods switches the game to its modded profile. An initial copy may be made
+on first use. Progress then saves separately. To continue an unmodded run, close
+the game and temporarily use --nomods in the Steam launch options. This disables
+all mods including voice. Do not delete or overwrite saves. With no mods installed,
+launch normally.
+
+Install: Close the game and place the Spire2Voice folder from this ZIP under mods
+in the game directory. Hold V to speak in a co-op lobby. Multi-PC testing is pending.
+
+https://github.com/Jmmt-mingrui/Spire2Voice
+https://store.steampowered.com/news/app/2868840/view/708914425087656392
