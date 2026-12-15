@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-> **0.1.0 test build · Windows Steam v0.115.0**
+> **0.1.1 test build · Windows Steam v0.115.0**
 > Local microphone playback has been tested in-game. Calls between separate machines and mixed lobbies with unmodded players still need verification. There is no public Workshop release.
 
 Spire2Voice aims to let 2–4 players talk in their current co-op lobby without setting up an external channel. It doesn't change cards, combat, or saves. Matchmaking and text chat are outside its scope.
@@ -22,7 +22,7 @@ Open the top-right status bar in a Steam co-op lobby. The mod looks for compatib
 | --- | --- |
 | Hold **V** | Talk while held, release to stop |
 | Click the mic mode | Cycle through toggle with V, listen only, and hold to talk. Changing modes closes the mic |
-| Click Mic off or switch windows | Stop speaking. Press again after regaining focus |
+| Click Mic off or switch windows | Stop speaking. Release V and press again after regaining focus |
 | Adjust a player's volume or mute | Change local playback from 0% to 200%. Muted players can still hear you |
 | Leave voice | Stop all voice traffic and playback while staying in the game. Click Join voice to return |
 
@@ -38,7 +38,7 @@ Temporarily set one of these Steam launch options, including the initial `--`. *
 | --- | --- |
 | `-- --spire2voice-local-test` | Wear headphones and keep the window focused. Two tones play during a 10-second countdown, then the mic plays back locally for 5 seconds. Esc cancels and F8 repeats after the test. No network transmission |
 | `-- --spire2voice-self-test` | Send control messages and synthetic audio packets to your own Steam account. No mic or sound output |
-| `-- --spire2voice-probe` | Exchange control messages between compatible lobby members. No mic or playback. Use on every modded test client |
+| `-- --spire2voice-probe` | Exchange control messages between compatible lobby members. No mic or playback. Use 0.1.1 probe mode on every test client |
 
 [Build and diagnostics](development.md) · [Test results (Chinese)](results.md) · [In-game checklist (Chinese)](verification.md) · [Plan (Chinese)](project.md) · [MIT License](LICENSE)
 

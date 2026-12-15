@@ -15,7 +15,7 @@ $env:GameDir = 'C:\Program Files (x86)\Steam\steamapps\common\Slay the Spire 2'
 dotnet build src -c Release
 dotnet run --project tests -c Release -- src/bin/Release/net9.0/Spire2Voice.dll
 python tools/package.py
-Get-FileHash artifacts/Spire2Voice-0.1.0-test.zip -Algorithm SHA256
+Get-FileHash artifacts/Spire2Voice-0.1.1-test.zip -Algorithm SHA256
 ```
 
 ```bash
@@ -23,7 +23,7 @@ export GameDir='/mnt/d/Steam/steamapps/common/Slay the Spire 2'
 dotnet build src -c Release
 dotnet run --project tests -c Release -- src/bin/Release/net9.0/Spire2Voice.dll
 python3 tools/package.py
-(cd artifacts && sha256sum -c Spire2Voice-0.1.0-test.zip.sha256)
+(cd artifacts && sha256sum -c Spire2Voice-0.1.1-test.zip.sha256)
 ```
 
 The packager checks the expected Concentus binary, archives the manifest, two managed DLLs and both licenses, then compares every archived file against the build. The ZIP and checksum go to `artifacts/`. Never publish the game's DLLs.
@@ -34,8 +34,13 @@ The packager checks the expected Concentus binary, archives the manifest, two ma
 
 ```sh
 dotnet run --project tests -c Release
+dotnet run --project tests -c Release -- --realtime
 dotnet run --project tests -c Release -- --stress
 ```
+
+The 12-second `--realtime` check runs the actual encoder and decoder workers with different test tones for four clients, simulated jitter and packet loss. Each of the twelve receive streams must identify its sender’s tone on at least 95% of decoded frames.
+
+`--realtime` 在四个模拟客户端上按真实节拍运行编解码线程，加入抖动和丢包，逐路核对主频及码率恢复。每路至少要解码 420 帧，主频匹配率至少 95%。
 
 The optional stress run simulates 90,000 20 ms frames per sender with four senders and twelve receive streams. It runs as fast as possible. For real network, timing and game stability tests see [verification.md](verification.md).
 

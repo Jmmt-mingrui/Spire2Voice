@@ -8,7 +8,7 @@ public static class Entry
 {
     public static void Initialize()
     {
-        GD.Print("[Spire2Voice] loading 0.1.0");
+        GD.Print($"[Spire2Voice] loading {typeof(Entry).Assembly.GetName().Version?.ToString(3)}");
         Callable.From(Attach).CallDeferred();
     }
 

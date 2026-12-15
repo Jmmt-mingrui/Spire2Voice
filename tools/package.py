@@ -1,6 +1,7 @@
 """Build a reproducible test zip from an existing Release build. No game files are redistributed."""
 from hashlib import sha256
 from pathlib import Path
+from xml.etree import ElementTree
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 from json import loads
 
@@ -11,6 +12,9 @@ source = root / "src/bin/Release/net9.0"
 manifest = loads((source / "Spire2Voice.json").read_text(encoding="utf-8"))
 if manifest != loads((root / "src/Spire2Voice.json").read_text(encoding="utf-8")):
     raise SystemExit("Stale mod manifest. Rebuild Release.")
+version = ElementTree.parse(root / "Directory.Build.props").findtext("PropertyGroup/Version")
+if manifest["version"] != version:
+    raise SystemExit("Manifest and project versions differ.")
 if (manifest["id"] != "Spire2Voice" or manifest["affects_gameplay"] is not False
         or manifest["extra_dlls"] != ["Concentus.dll"]):
     raise SystemExit("Unexpected mod settings or dependency list.")
