@@ -4,6 +4,7 @@
   "author": "Jmmt-mingrui",
   "description": "In-lobby voice chat / 联机语音聊天",
   "version": "0.1.0",
+  "min_game_version": "0.115.0",
   "has_pck": false,
   "has_dll": true,
   "extra_dlls": ["Concentus.dll"],
