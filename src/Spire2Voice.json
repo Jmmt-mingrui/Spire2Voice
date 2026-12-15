@@ -1,0 +1,12 @@
+{
+  "id": "Spire2Voice",
+  "name": "Spire2Voice — Co-op Voice Chat",
+  "author": "Jmmt-mingrui",
+  "description": "In-lobby voice chat / 联机语音聊天",
+  "version": "0.1.0",
+  "has_pck": false,
+  "has_dll": true,
+  "extra_dlls": ["Concentus.dll"],
+  "dependencies": [],
+  "affects_gameplay": false
+}

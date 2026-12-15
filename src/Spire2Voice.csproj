@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <GameData Condition="'$(GameData)' == ''">$(GameDir)/data_sts2_windows_x86_64</GameData>
+  </PropertyGroup>
+  <Target Name="CheckGameReferences" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameData)/sts2.dll')" Text="Set GameDir to the Slay the Spire 2 installation directory or GameData to its managed assembly directory." />
+  </Target>
+  <ItemGroup>
+    <Reference Include="sts2;GodotSharp;Steamworks.NET">
+      <HintPath>$(GameData)/%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <None Update="Spire2Voice.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
