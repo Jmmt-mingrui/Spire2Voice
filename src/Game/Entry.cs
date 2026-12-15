@@ -36,6 +36,8 @@ internal sealed class LocalTest(SceneTree tree, Node owner)
     private readonly Speaker speaker = new(owner);
     private readonly Label label = new() { Position = new Vector2(40, 80) };
     private long start;
+    private long deadline;
+    private long nextReading;
 
     public void Attach()
     {
@@ -44,6 +46,7 @@ internal sealed class LocalTest(SceneTree tree, Node owner)
         layer.AddChild(label);
         label.AddThemeFontSizeOverride("font_size", 24);
         start = System.Environment.TickCount64 + 10000;
+        deadline = start + 90000;
         tree.ProcessFrame += Tick;
         tree.Root.FocusExited += LostFocus;
     }
@@ -58,7 +61,7 @@ internal sealed class LocalTest(SceneTree tree, Node owner)
         try
         {
             long now = System.Environment.TickCount64;
-            if (Input.IsKeyPressed(Key.Escape)) { Finish("cancelled"); return; }
+            if (now > deadline || Input.IsKeyPressed(Key.Escape)) { Finish("cancelled"); return; }
             if (!tree.Root.HasFocus() && !input.Active)
             {
                 label.Text = "Spire2Voice • 等待窗口聚焦 / Waiting for focus • Esc 取消";
@@ -75,6 +78,11 @@ internal sealed class LocalTest(SceneTree tree, Node owner)
             label.Text = $"Spire2Voice • 本地回放 / Mic test • {input.Level} • Esc 停止";
             input.Tick(now, 24, speaker.Feed);
             speaker.Tick(now, .25f);
+            if (now >= nextReading)
+            {
+                GD.Print($"[Spire2Voice] local check {input.Stats} {speaker.Stats}");
+                nextReading = now + 1000;
+            }
         }
         catch (Exception e) { Finish(e.GetType().Name + " " + e.Message); }
     }
@@ -88,5 +96,10 @@ internal sealed class LocalTest(SceneTree tree, Node owner)
         label.Text = "Spire2Voice • 麦克风已关闭 / Mic off";
         GD.Print($"[Spire2Voice] test {result} {input.Stats} {speaker.Stats} inputRestored={ProjectSettings.GetSetting("audio/driver/enable_input")}");
         tree.CreateTimer(3).Timeout += label.QueueFree;
+        if (OS.GetCmdlineUserArgs().Contains("--spire2voice-probe"))
+        {
+            try { new Call(tree, owner, true).Attach(); }
+            catch (Exception e) { GD.PrintErr($"[Spire2Voice] observer failed: {e.GetType().Name}"); }
+        }
     }
 }
