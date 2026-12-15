@@ -4,6 +4,35 @@ using System.Reflection.PortableExecutable;
 
 internal static class AssemblyChecks
 {
+    // Read metadata without loading the staged mod or any proprietary references.
+    public static void VerifyBuild(string path, string version, string revision)
+    {
+        Verify(path);
+        using var file = File.OpenRead(path);
+        using var pe = new PEReader(file);
+        var reader = pe.GetMetadataReader();
+        var assembly = reader.GetAssemblyDefinition();
+        if (reader.GetString(assembly.Name) != "Spire2Voice" || assembly.Version.ToString() != version + ".0")
+            throw new Exception("Unexpected assembly name or version");
+        foreach (var handle in assembly.GetCustomAttributes())
+        {
+            var attribute = reader.GetCustomAttribute(handle);
+            if (attribute.Constructor.Kind != HandleKind.MemberReference) continue;
+            var parent = reader.GetMemberReference((MemberReferenceHandle)attribute.Constructor).Parent;
+            if (parent.Kind != HandleKind.TypeReference) continue;
+            var type = reader.GetTypeReference((TypeReferenceHandle)parent);
+            if (reader.GetString(type.Namespace) != "System.Reflection" ||
+                reader.GetString(type.Name) != "AssemblyInformationalVersionAttribute") continue;
+            var blob = reader.GetBlobReader(attribute.Value);
+            if (blob.ReadUInt16() == 1 && blob.ReadSerializedString() == version + "+" + revision)
+            {
+                Console.WriteLine($"PASS build identity {version} at {revision}");
+                return;
+            }
+        }
+        throw new Exception("Rebuild the mod from the release commit");
+    }
+
     // A sanity check for the binaries we ship. Only the Workshop can approve a mod.
     public static void Verify(string path)
     {

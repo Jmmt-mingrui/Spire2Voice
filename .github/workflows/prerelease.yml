@@ -1,0 +1,53 @@
+name: Prerelease
+run-name: "${{ inputs.publish && 'Publish' || 'Check' }} ${{ inputs.tag }}"
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Draft tag (vX.Y.Z-test.N)
+        required: true
+        type: string
+      sha256:
+        description: ZIP SHA-256 printed by the local build
+        required: true
+        type: string
+      publish:
+        description: Publish as a prerelease after verification
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prerelease
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+  release:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 9.0.x
+      - run: dotnet build tests -c Release
+      - name: Verify draft and optionally publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          DIGEST: ${{ inputs.sha256 }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          flags=()
+          if [[ "$PUBLISH" == "true" ]]; then flags+=(--publish); fi
+          python3 tools/release.py review "$TAG" --sha256 "$DIGEST" "${flags[@]}"

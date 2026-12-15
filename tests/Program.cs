@@ -1,5 +1,11 @@
 using Spire2Voice;
 
+if (args is ["--check-build", var binary, var version, var revision])
+{
+    AssemblyChecks.VerifyBuild(binary, version, revision);
+    return;
+}
+
 static void Check(bool value, string description)
 {
     if (!value) throw new Exception(description);
