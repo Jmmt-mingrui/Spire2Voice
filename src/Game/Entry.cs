@@ -20,7 +20,9 @@ public static class Entry
             GD.Print($"[Spire2Voice] attached inputEnabled={ProjectSettings.GetSetting("audio/driver/enable_input")} mixHz={AudioServer.GetMixRate()} channels={AudioServer.GetBusChannels(0)}");
             var owner = new Node { Name = "Spire2Voice", ProcessMode = Node.ProcessModeEnum.Always };
             tree.Root.AddChild(owner);
-            if (OS.GetCmdlineUserArgs().Contains("--spire2voice-local-test"))
+            if (OS.GetCmdlineUserArgs().Contains("--spire2voice-self-test"))
+                new SelfTest(tree, owner).Attach();
+            else if (OS.GetCmdlineUserArgs().Contains("--spire2voice-local-test"))
                 new LocalTest(tree, owner).Attach();
             else
                 new Call(tree, owner, OS.GetCmdlineUserArgs().Contains("--spire2voice-probe")).Attach();
