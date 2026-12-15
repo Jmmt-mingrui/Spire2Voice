@@ -36,6 +36,7 @@ The packager checks the expected Concentus binary, archives a bilingual profile 
 dotnet run --project tests -c Release
 dotnet run --project tests -c Release -- --realtime
 dotnet run --project tests -c Release -- --stress
+python -m unittest discover -s tests
 ```
 
 The 12-second `--realtime` check runs the actual encoder and decoder workers with different test tones for four clients, simulated jitter and packet loss. Each of the twelve receive streams must identify its sender’s tone on at least 95% of decoded frames.
@@ -45,6 +46,10 @@ The 12-second `--realtime` check runs the actual encoder and decoder workers wit
 The optional stress run simulates 90,000 20 ms frames per sender with four senders and twelve receive streams. It runs as fast as possible. For real network, timing and game stability tests see [verification.md](verification.md).
 
 压力测试模拟每人 90,000 帧，四路编码、十二路解码，尽快运行完毕。模拟时间不能用于证明实机稳定性或游戏帧率。
+
+The Python tests check log redaction and the offline frame-time and latency calculations. See [E1 and E2](verification.md#复核-e1-和-e2-的测量值) for CSV formats and commands. Keep raw data in the ignored `artifacts/` folder.
+
+Python 测试覆盖日志脱敏、帧时间和端到端延迟统计。[E1、E2 复核说明](verification.md#复核-e1-和-e2-的测量值)提供 CSV 格式与命令。测量文件建议保存在不受 Git 跟踪的 `artifacts/` 目录。
 
 ## Diagnostics / 日志
 
