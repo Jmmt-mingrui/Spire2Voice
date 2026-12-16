@@ -192,6 +192,7 @@ for (int t = 0; t < 4; t++)
 Console.WriteLine("PASS adaptive bitrate loss and recovery");
 
 Privacy.Verify();
+TransportTests.Verify();
 AssemblyChecks.Verify(typeof(Concentus.Structs.OpusEncoder).Assembly.Location);
 foreach (var file in args.Where(a => a is not ("--stress" or "--realtime"))) AssemblyChecks.Verify(file);
 if (args.Contains("--realtime")) Realtime.Run();
