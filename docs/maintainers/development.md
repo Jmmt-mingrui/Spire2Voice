@@ -39,11 +39,15 @@ dotnet run --project tests -c Release -- --stress
 python -m unittest discover -s tests
 ```
 
+The default run compiles the same SteamLink source as the mod. Test doubles supply lobby data and packet delivery. It does not start Steam or verify a real connection.
+
+默认运行会把游戏端的 SteamLink 源码编进测试项目，使用[模拟 Steam 接口](../../tests/Transport/SimulatedSteam.cs)检查混装时的收发、过滤和清理。测试替身只在 tests 项目内生效，不随模组打包。
+
 The 12-second `--realtime` check runs the actual encoder and decoder workers with different test tones for four clients, simulated jitter and packet loss. Each of the twelve receive streams must identify its sender’s tone on at least 95% of decoded frames.
 
 `--realtime` 在四个模拟客户端上按真实节拍运行编解码线程，加入抖动和丢包，逐路核对主频及码率恢复。每路至少要解码 420 帧，主频匹配率至少 95%。
 
-The optional stress run simulates 90,000 20 ms frames per sender with four senders and twelve receive streams. It runs as fast as possible. For real network, timing and game stability tests see [verification.md](../testing/checklist.md).
+The optional stress run simulates 90,000 20 ms frames per sender with four senders and twelve receive streams. It runs as fast as possible. For real network, timing and game stability tests see [in-game checklist](../testing/checklist.md).
 
 压力测试模拟每人 90,000 帧，四路编码、十二路解码，尽快运行完毕。模拟时间不能用于证明实机稳定性或游戏帧率。
 

@@ -1,6 +1,6 @@
 # Spire2Voice — 产品定义与项目计划
 
-> 2026-12-15 更新 · 0.1.1 测试版，M0 部分验证。本文描述产品目标，参见[验证结果](../testing/results.md)与[实机验证清单](../testing/checklist.md)。
+> 2026-12-16 更新 · 0.1.1 测试版，M0 部分验证。本文描述产品目标，参见[验证结果](../testing/results.md)与[实机验证清单](../testing/checklist.md)。
 
 **产品目标**是让《杀戮尖塔 2》的临时队友在当前房间内直接交谈，无需加入外部频道、设置端口或部署服务器。对外名称使用「Spire2Voice — 联机语音聊天 / Co-op Voice Chat」，便于玩家与角色配音包区分。
 
@@ -10,7 +10,7 @@
 
 [Steam 商店](https://store.steampowered.com/app/2868840/Slay_the_Spire_2/)列出的合作上限为 4 人。[Mega Crit 2026 年 3 月月报](https://steamcommunity.com/games/2868840/announcements/detail/502852451136700527)公布了首周 300 万份销量。这个历史数字无法说明今天有多少人参加临时联机、愿意安装模组或需要语音。
 
-临时队伍可以用 Discord、KOOK 或 Steam 语音，也可以通过 [ChatQAQ](https://github.com/YuWan886/Sts2-ChatQAQ) 等模组打字。Spire2Voice 要验证的关键问题是，**同一局里能否有至少两人愿意安装并实际用上语音**。单人订阅量不能回答这个问题。现有资料也不足以断言市场没有同类产品，暂不据此预测订阅量或日活。
+[Quick Match](https://steamcommunity.com/sharedfiles/filedetails/?id=3843352549) 已经提供组队和实时语音。Spire2Voice 专注玩家原有的 Steam 合作房间，优先验证**原版房主不安装时，两位安装者能否全程通话**。还要观察队友是否愿意为语音切换到模组档案。参见[同类模组的实现与边界](related-mods.md)。
 
 | 优先场景 | 待验证的需求 | 试玩中观察什么 |
 | --- | --- | --- |
